@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>稟議フォーム</title>
+<style>
+body {
+  font-family: sans-serif;
+  background: #f4f6f8;
+}
+
+.container {
+  width: 800px;
+  margin: 30px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.file-input-wrapper {
+  display: inline-block;
+  position: relative;
+  margin-left: 10px;
+}
+
+.file-input-wrapper input[type="file"] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.action-area {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+}
+
+/* 印刷・PDF出力用のスタイル設定 */
+@media print {
+  body {
+    background: white;
+  }
+  .container {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  /* 操作ボタンエリアのみを非表示にする */
+  .action-area {
+    display: none !important;
+  }
+  /* 入力枠やセレクトボックスの見た目を印刷向けに最適化 */
+  input, textarea, select {
+    border: 1px solid #333;
+    background: transparent;
+    font-size: 14px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>稟議書へのコピー用(開発設計本部・営業本部・業務本部 各部室)</h2>
+
+  <label>件名 *</label>
+  <input id="title">
+
+  <label>金額（税抜）</label>
+  <input id="amount" oninput="formatAmount(this)">
+
+  <label>稟議事項 *</label>
+  <textarea id="agenda"></textarea>
+
+  <label>案件概要 *</label>
+  <textarea id="summary"></textarea>
+
+  <label>意見 *</label>
+  <textarea id="opinion"></textarea>
+
+  <label>予算</label>
+  <select id="budget">
+    <option value="選択してください">選択してください</option>
+    <option value="予算内">予算内</option>
+    <option value="予算外">予算外</option>
+    <option value="対象外">対象外</option>
+  </select>
+
+  <label for="category-select">項目を選択してください：</label>
+  <select id="category-select" name="category">
+    <option value="" selected>--- 選択してください ---</option>
+    <option value="1120">1120:経営計画（年度・中期・長期）／本部</option>
+    <option value="1140">1140:経営計画（年度・中期・長期）／本部各部室</option>
+    <option value="1200">1200:組織変更</option>
+    <option value="1320">1320:諸規程制定／改訂／廃止</option>
+    <option value="1420">1420:諸団体への加入</option>
+    <option value="1512">1512:諸契約の締結／通常業務委託契約並びに秘密保持契約</option>
+    <option value="1520">1520:諸契約の締結／本社業務関係業務委託契約並びに秘密保持契約</option>
+    <option value="1600">1600:業績評価基準、業績表彰</option>        
+    <option value="2252a">2252a:予算枠内経費／寄付金／中元・歳暮／3万円未満</option>
+    <option value="2252b">2252b:予算枠内経費／寄付金／中元・歳暮／3万円以上10万円未満</option>
+    <option value="2252c">2252c:予算枠内経費／寄付金／中元・歳暮／10万円以上</option>
+    <option value="2272a">2272a:予算枠内経費／その他／1百万円未満</option>
+    <option value="2272b">2272b:予算枠内経費／その他／1百万円以上10百万円未満</option>
+    <option value="2272c">2272c:予算枠内経費／その他／10百万円以上50百万円未満</option>
+    <option value="2272d">2272d:予算枠内経費／その他／50百万円以上</option>
+    <option value="2321">2321:予算枠外経費／1百万円未満</option>
+    <option value="2322">2322:予算枠外経費／1百万円以上50百万円未満</option>
+    <option value="2323">2323:予算枠外経費／50百万円以上</option>        
+    <option value="3100">3100:店舗の出店、販社の設立、移転、統廃合</option>
+    <option value="3200">3200:売買取引基本契約の締結</option>
+    <option value="3311">3311:新規取引／新規取引開始並びに取引条件変更</option>
+    <option value="3312">3312:新規取引／委託取引</option>
+    <option value="3411">3411:関係会社からの仕入価格の決定／定番品</option>
+    <option value="3412">3412:関係会社からの仕入価格の決定／定番品以外</option>
+    <option value="3421a">3421a:現地仕入／200万円未満</option>
+    <option value="3421b">3421b:現地仕入／200万円以上10百万円未満</option>
+    <option value="3421c">3421c:現地仕入／10百万円以上</option>
+    <option value="3422">3422:現地仕入／支払条件基準外仕入</option>
+    <option value="3423">3423:現地仕入／継続取引</option>
+    <option value="3441">3441:無償見本処理／5万円未満</option>
+    <option value="3442">3442:無償見本処理／10万円未満</option>
+    <option value="3443">3443:無償見本処理／10万円以上</option>      
+    <option value="4310">4310:借入金・債務保証・融資・融資枠設定／50百万円未満</option>
+    <option value="4320">4320:借入金・債務保証・融資・融資枠設定／50百万円以上10億円未満</option>
+    <option value="4330">4330:借入金・債務保証・融資・融資枠設定／10億円以上</option>
+    <option value="4410">4410:投資有価証券の取得及び売却／50百万円未満</option>
+    <option value="4420">4420:投資有価証券の取得及び売却／50百万円以上10億円未満</option>
+    <option value="4430">4430:投資有価証券の取得及び売却／10億円以上</option>
+    <option value="4510">4510:投資（システム投資含む）／50百万円未満</option>
+    <option value="4520">4520:投資（システム投資含む）／50百万円以上10億円未満</option>
+    <option value="4530">4530:投資（システム投資含む）／10億円以上</option>
+    <option value="4610">4610:債権放棄／50百万円未満</option>
+    <option value="4620">4620:債権放棄／50百万円以上1億円未満</option>
+    <option value="4630">4630:債権放棄／1億円以上</option>
+    <option value="4700">4700:不良資産（売掛金・在庫）の償却および評価減</option>
+    <option value="4710">4710:銀行口座の開設・解約</option>        
+    <option value="6110">6110:不動産の取得と処分／時価50百万円未満</option>
+    <option value="6120">6120:不動産の取得と処分／時価50百万円以上10億円未満</option>
+    <option value="6130">6130:不動産の取得と処分／時価10億円以上</option>
+    <option value="6221">6221:不動産の賃貸／月額10万円未満</option>
+    <option value="6222">6222:不動産の賃貸／月額10万円以上1百万円未満</option>
+    <option value="6223">6223:不動産の賃貸／月額1百万円以上2百万円未満</option>
+    <option value="6224">6224:不動産の賃貸／月額2百万円以上</option>
+    <option value="6331">6331:車輌の取得、賃貸、処分／本社関係</option>
+    <option value="6421">6421:什器備品、その他管財の取得、処分／1百万円未満</option>
+    <option value="6422">6422:什器備品、その他管財の取得、処分／1百万円以上10百万円未満</option>
+    <option value="6423">6423:什器備品、その他管財の取得、処分／10百万円以上50百万円未満</option>
+    <option value="6424">6424:什器備品、その他管財の取得、処分／50百万円以上</option>
+    <option value="6510">6510:社印の作成、改廃 銀行印・責任者印・角印等</option>        
+    <option value="7100">7100:訴訟の申し立て、応訴</option>
+    <option value="7200">7200:和解、示談</option>
+    <option value="7301">7301:弁護士事務所相談、特許、実用新案、意匠、商標登録／50万円未満</option>
+    <option value="7302">7302:弁護士事務所相談、特許、実用新案、意匠、商標登録／50万円以上</option>
+    <option value="8110">8110:不具合改善、クレーム対応費用、年度予算枠設定</option>
+    <option value="8120">8120:不具合改善、クレーム対応費用、予算枠内／1件1百万未満</option>
+    <option value="8121">8121:不具合改善、クレーム対応費用、予算枠内／1件1百万円以上</option>
+    <option value="8130">8130:不具合改善、クレーム対応費用、予算枠外／1件5百万円未満</option>
+    <option value="8131">8131:不具合改善、クレーム対応費用、予算枠外／1件5百万円以上</option>        
+    <option value="9100">9100:無料ソフトウエア新規導入</option>
+    <option value="9999">9999:経路自由設定</option>
+  </select>
+
+  <div class="action-area">
+    <button onclick="downloadText()" style="background: #007bff; color: white; border: none; border-radius: 4px;">①保存する(.txt)</button>
+    
+    <button onclick="downloadPDF()" style="background: #17a2b8; color: white; border: none; border-radius: 4px; margin-left: 10px;">②PDFとして保存(印刷)</button>
+
+    <div class="file-input-wrapper">
+      <button style="background: #28a745; color: white; border: none; border-radius: 4px; margin: 0;">③保存ファイル(.txt)を読み込む</button>
+      <input type="file" id="import-file" accept=".txt" onchange="importText(this)">
+    </div>
+
+    <button onclick="clearFormData()" style="background: #dc3545; color: white; border: none; border-radius: 4px; margin-left: 10px;">④一斉クリア</button>
+  </div>
+
+</div>
+
+<script>
+  // 金額入力時に自動でカンマを付与する関数
+  function formatAmount(input) {
+    // 入力された値からカンマ以外の数字（半角）を取り出す
+    let value = input.value.replace(/,/g, '');
+    
+    // 全角数字が入力された場合に半角数字に変換
+    value = value.replace(/[０-９]/g, function(s) {
+      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+    });
+
+    // 数字以外の文字をすべて排除
+    value = value.replace(/[^0-9]/g, '');
+
+    if (value !== '') {
+      // 数値に変換した上で3桁ごとのカンマ形式に変換して入力欄に戻す
+      input.value = Number(value).toLocaleString();
+    } else {
+      input.value = '';
+    }
+  }
+
+  // ① テキストファイルとしてダウンロードする関数
+  function downloadText() {
+    const title = document.getElementById('title').value;
+    const amount = document.getElementById('amount').value;
+    const agenda = document.getElementById('agenda').value;
+    const summary = document.getElementById('summary').value;
+    const opinion = document.getElementById('opinion').value;
+    const budget = document.getElementById('budget').value;
+    const category = document.getElementById('category-select').value;
+
+    const dataObj = { title, amount, agenda, summary, opinion, budget, category };
+    const hiddenData = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj))));
+
+    let textContent = `【稟議書データ控え】\n`;
+    textContent += `※このファイルをそのまま読み込むと、フォームへ内容が復元されます。\n`;
+    textContent += `--------------------------------------------------\n`;
+    textContent += `【件名】\n${title}\n\n`;
+    textContent += `【金額（税抜）】\n${amount}\n\n`;
+    textContent += `【稟議事項】\n${agenda}\n\n`;
+    textContent += `【案件概要】\n${summary}\n\n`;
+    textContent += `【意見】\n${opinion}\n\n`;
+    textContent += `【予算】\n${budget}\n\n`;
+    textContent += `【項目コード】\n${category}\n`;
+    textContent += `--------------------------------------------------\n`;
+    textContent += `[RAW_DATA:${hiddenData}]`;
+
+    const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `稟議控え_${title || '未設定'}.txt`;
+    link.click();
+  }
+
+  // ② PDFとして出力（印刷）する関数
+  function downloadPDF() {
+    const originalTitle = document.title;
+    const titleVal = document.getElementById('title').value;
+    
+    document.title = `稟議控え_${titleVal || '未設定'}`;
+    
+    window.print();
+    
+    setTimeout(() => {
+      document.title = originalTitle;
+    }, 1000);
+  }
+
+  // ③ 保存されたテキストファイルを読み込んで表示（復元）する関数
+  function importText(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const content = e.target.result;
+      const match = content.match(/\[RAW_DATA:(.*?)\]/);
+      
+      if (match && match[1]) {
+        try {
+          const jsonStr = decodeURIComponent(escape(atob(match[1])));
+          const data = JSON.parse(jsonStr);
+
+          document.getElementById('title').value = data.title || '';
+          document.getElementById('amount').value = data.amount || '';
+          document.getElementById('agenda').value = data.agenda || '';
+          document.getElementById('summary').value = data.summary || '';
+          document.getElementById('opinion').value = data.opinion || '';
+          document.getElementById('budget').value = data.budget || '選択してください';
+          document.getElementById('category-select').value = data.category || '';
+          
+          alert('ファイルを読み込み、入力内容を復元しました。');
+        } catch (err) {
+          alert('ファイルの読み込みに失敗しました。データが破損している可能性があります。');
+        }
+      } else {
+        alert('このフォームで作成された有効なテキストファイルではないか、データが見つかりません。');
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ④ 一斉クリアする関数
+  function clearFormData() {
+    if (confirm('入力内容をすべて消去しますか？')) {
+      const ids = ['title', 'amount', 'agenda', 'summary', 'opinion', 'budget', 'category-select'];
+      ids.forEach(id => {
+        const element = document.getElementById(id);
+        if (id === 'budget') {
+          element.value = '選択してください';
+        } else if (id === 'category-select') {
+          element.value = '';
+        } else {
+          element.value = '';
+        }
+      });
+    }
+  }
+</script>
+</body>
+</html>
